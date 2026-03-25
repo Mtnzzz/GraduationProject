@@ -1,9 +1,11 @@
+# dd_loop.py — DD 环载波同步 (通用版)
 import numpy as np
 from numba import njit
 
 
 @njit(cache=True)
-def dd_loop_carrier_sync_fast(rx_signal, constellation, K1, K2, pilot_symbols=None):
+def dd_loop_carrier_sync_fast(rx_signal, constellation, K1, K2,
+                               pilot_symbols, alpha):
     N = len(rx_signal)
     M = len(constellation)
     corrected_signal = np.empty(N, dtype=np.complex128)
@@ -12,22 +14,18 @@ def dd_loop_carrier_sync_fast(rx_signal, constellation, K1, K2, pilot_symbols=No
 
     phi = 0.0
     freq = 0.0
-    alpha = 2.0
 
-    num_pilots = len(pilot_symbols) if pilot_symbols is not None else 0
+    num_pilots = len(pilot_symbols)
 
     for n in range(N):
-        # 1. 相位补偿
-        correction = np.cos(phi) - 1j * np.sin(phi)  # 比 exp 快
+        correction = np.cos(phi) - 1j * np.sin(phi)
         corrected = rx_signal[n] * correction
         corrected_signal[n] = corrected
 
-        # 2. 判决
         if n < num_pilots:
             decided = pilot_symbols[n]
             weight = 1.0
         else:
-            # 手动找最近星座点 (避免 numpy 函数调用开销)
             min_dist_sq = 1e30
             decided = constellation[0]
             for m in range(M):
@@ -36,13 +34,11 @@ def dd_loop_carrier_sync_fast(rx_signal, constellation, K1, K2, pilot_symbols=No
                 if d < min_dist_sq:
                     min_dist_sq = d
                     decided = constellation[m]
-            weight = np.exp(-alpha * min_dist_sq)
+            weight = np.exp(-alpha * min_dist_sq)     # ★ 使用传入的 alpha
 
-        # 3. 鉴相 (手动计算 angle, 避免函数调用)
         product = corrected * np.conj(decided)
         phase_error = weight * np.arctan2(product.imag, product.real)
 
-        # 4. 环路滤波
         freq = freq + K2 * phase_error
         phi = phi + K1 * phase_error + freq
 
@@ -52,8 +48,14 @@ def dd_loop_carrier_sync_fast(rx_signal, constellation, K1, K2, pilot_symbols=No
     return corrected_signal, phase_est, freq_est
 
 
-def dd_loop_carrier_sync(rx_signal, constellation, K1, K2, pilot_symbols=None):
-    """包装函数，处理 None 参数"""
+def dd_loop_carrier_sync(rx_signal, constellation, K1, K2,
+                          pilot_symbols=None, alpha=2.0):
+    """
+    包装函数
+
+    参数:
+        alpha : 软判决抑制因子, 高阶 QAM 建议减小 (见 get_recommended_params)
+    """
     rx = np.asarray(rx_signal, dtype=np.complex128).ravel()
     const = np.asarray(constellation, dtype=np.complex128).ravel()
 
@@ -62,4 +64,4 @@ def dd_loop_carrier_sync(rx_signal, constellation, K1, K2, pilot_symbols=None):
     else:
         pilots = np.asarray(pilot_symbols, dtype=np.complex128).ravel()
 
-    return dd_loop_carrier_sync_fast(rx, const, K1, K2, pilots)
+    return dd_loop_carrier_sync_fast(rx, const, K1, K2, pilots, float(alpha))
