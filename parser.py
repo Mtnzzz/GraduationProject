@@ -1,5 +1,6 @@
 import argparse
 
+
 def parse_args():
     parser = argparse.ArgumentParser(
         description="通用 M-QAM 仿真 (支持 2D/4D)",

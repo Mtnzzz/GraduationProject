@@ -1,10 +1,10 @@
 import numpy as np
 from commpy.channelcoding import Trellis
-from qam import (
+from core.qam import (
     generate_qam,
     get_recommended_params,
 )
-from qam_4d import (
+from core.qam_4d import (
     generate_qam_4d,
     get_recommended_params_4d,
 )

@@ -17,7 +17,7 @@ def _gray_inv(g):
 
 def generate_qam(M):
     k = int(np.log2(M))
-    assert 2 ** k == M, f"M={M} 必须是2的幂"
+    assert 2**k == M, f"M={M} 必须是2的幂"
     assert k % 2 == 0, f"log2(M)={k} 必须是偶数"
 
     sqrtM = int(np.sqrt(M))
@@ -104,8 +104,9 @@ def qam_demodulate_hard(rx_signal, constellation, bit_table, bits_per_symbol):
 # ==============================================================
 #  ★ 修复: 通用软判决 LLR 解调
 # ==============================================================
-def qam_demodulate_soft(rx_signal, constellation, bit_table,
-                        noise_var, bits_per_symbol):
+def qam_demodulate_soft(
+    rx_signal, constellation, bit_table, noise_var, bits_per_symbol
+):
     """
     通用 M-QAM Max-Log-MAP 软判决 LLR
     """
@@ -136,11 +137,19 @@ def qam_demodulate_soft(rx_signal, constellation, bit_table,
 # ==============================================================
 def get_recommended_params(M):
     _TABLE = {
-        4:   dict(BnTs=0.020, pilot_len=50,   alpha=2.0, snr_range=(0, 20, 2),  snr_plot=6),
-        16:  dict(BnTs=0.015, pilot_len=100,  alpha=2.0, snr_range=(4, 24, 2),  snr_plot=12),
-        64:  dict(BnTs=0.010, pilot_len=200,  alpha=1.5, snr_range=(10, 30, 2), snr_plot=20),
-        128: dict(BnTs=0.0065, pilot_len=320, alpha=1.2, snr_range=(14, 34, 2), snr_plot=24),
-        256: dict(BnTs=0.005, pilot_len=400,  alpha=1.0, snr_range=(16, 38, 2), snr_plot=28),
+        4: dict(BnTs=0.020, pilot_len=50, alpha=2.0, snr_range=(0, 20, 2), snr_plot=6),
+        16: dict(
+            BnTs=0.015, pilot_len=100, alpha=2.0, snr_range=(4, 24, 2), snr_plot=12
+        ),
+        64: dict(
+            BnTs=0.010, pilot_len=200, alpha=1.5, snr_range=(10, 30, 2), snr_plot=20
+        ),
+        128: dict(
+            BnTs=0.0065, pilot_len=320, alpha=1.2, snr_range=(14, 34, 2), snr_plot=24
+        ),
+        256: dict(
+            BnTs=0.005, pilot_len=400, alpha=1.0, snr_range=(16, 38, 2), snr_plot=28
+        ),
     }
     if M in _TABLE:
         return _TABLE[M]
@@ -154,5 +163,10 @@ def get_recommended_params(M):
     snr_base = int(round(-10 * np.log10(d_min_sq) + 2))
     snr_range = (max(snr_base - 6, 0), snr_base + 16, 2)
     snr_plot = snr_base + 4
-    return dict(BnTs=round(BnTs, 4), pilot_len=pilot_len,
-                alpha=round(alpha, 2), snr_range=snr_range, snr_plot=snr_plot)
+    return dict(
+        BnTs=round(BnTs, 4),
+        pilot_len=pilot_len,
+        alpha=round(alpha, 2),
+        snr_range=snr_range,
+        snr_plot=snr_plot,
+    )

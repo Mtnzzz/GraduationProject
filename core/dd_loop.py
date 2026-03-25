@@ -4,8 +4,7 @@ from numba import njit
 
 
 @njit(cache=True)
-def dd_loop_carrier_sync_fast(rx_signal, constellation, K1, K2,
-                               pilot_symbols, alpha):
+def dd_loop_carrier_sync_fast(rx_signal, constellation, K1, K2, pilot_symbols, alpha):
     N = len(rx_signal)
     M = len(constellation)
     corrected_signal = np.empty(N, dtype=np.complex128)
@@ -34,7 +33,7 @@ def dd_loop_carrier_sync_fast(rx_signal, constellation, K1, K2,
                 if d < min_dist_sq:
                     min_dist_sq = d
                     decided = constellation[m]
-            weight = np.exp(-alpha * min_dist_sq)     # ★ 使用传入的 alpha
+            weight = np.exp(-alpha * min_dist_sq)  # ★ 使用传入的 alpha
 
         product = corrected * np.conj(decided)
         phase_error = weight * np.arctan2(product.imag, product.real)
@@ -48,8 +47,9 @@ def dd_loop_carrier_sync_fast(rx_signal, constellation, K1, K2,
     return corrected_signal, phase_est, freq_est
 
 
-def dd_loop_carrier_sync(rx_signal, constellation, K1, K2,
-                          pilot_symbols=None, alpha=2.0):
+def dd_loop_carrier_sync(
+    rx_signal, constellation, K1, K2, pilot_symbols=None, alpha=2.0
+):
     """
     包装函数
 

@@ -1,13 +1,14 @@
-from qam import (
+from core.qam import (
     qam_modulate,
     qam_demodulate_hard,
     qam_demodulate_soft,
 )
-from qam_4d import (
+from core.qam_4d import (
     qam_4d_modulate,
     qam_4d_demodulate_hard,
     qam_4d_demodulate_soft,
 )
+
 
 # ==============================================================
 #  ★ 统一的调制/解调包装 (根据 dim 自动分发)

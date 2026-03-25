@@ -11,7 +11,7 @@ _OPTIMIZE_THRESHOLD = 2048
 # ==============================================================
 #  4D 星座图生成 (入口)
 # ==============================================================
-def generate_qam_4d(M_2d, mode='sp'):
+def generate_qam_4d(M_2d, mode="sp"):
     """
     生成 4D QAM 星座图
 
@@ -25,19 +25,14 @@ def generate_qam_4d(M_2d, mode='sp'):
     """
     constellation_2d, bit_table_2d, k_2d = generate_qam(M_2d)
 
-    if mode == 'cartesian':
-        pairs, bit_table_4d, k_4d = _build_cartesian_4d(
-            M_2d, k_2d, bit_table_2d
-        )
-    elif mode == 'sp':
-        pairs, bit_table_4d, k_4d = _build_sp_4d(
-            M_2d, k_2d, constellation_2d
-        )
+    if mode == "cartesian":
+        pairs, bit_table_4d, k_4d = _build_cartesian_4d(M_2d, k_2d, bit_table_2d)
+    elif mode == "sp":
+        pairs, bit_table_4d, k_4d = _build_sp_4d(M_2d, k_2d, constellation_2d)
     else:
         raise ValueError(f"未知模式: {mode}")
 
-    return (constellation_2d, bit_table_2d, pairs,
-            bit_table_4d, k_2d, k_4d)
+    return (constellation_2d, bit_table_2d, pairs, bit_table_4d, k_2d, k_4d)
 
 
 # ==============================================================
@@ -99,8 +94,9 @@ def _build_sp_4d(M_2d, k_2d, constellation_2d):
     S0 = np.where(level_parity == 0)[0]
     S1 = np.where(level_parity == 1)[0]
     half_M = M_2d // 2
-    assert len(S0) == half_M and len(S1) == half_M, \
+    assert len(S0) == half_M and len(S1) == half_M, (
         f"S0={len(S0)}, S1={len(S1)}, 期望各 {half_M}"
+    )
 
     # 3. 构建有效对: S0×S0 ∪ S1×S1 (按子集分块排列)
     M_4d = 2 * half_M * half_M
@@ -127,9 +123,7 @@ def _build_sp_4d(M_2d, k_2d, constellation_2d):
         for i in range(M_4d):
             for b in range(k_4d):
                 bit_table_4d[i, b] = (i >> (k_4d - 1 - b)) & 1
-        bit_table_4d = _optimize_gray_4d(
-            constellation_2d, pairs, bit_table_4d, k_4d
-        )
+        bit_table_4d = _optimize_gray_4d(constellation_2d, pairs, bit_table_4d, k_4d)
     else:
         print(f"    [SP] M_4d={M_4d} > {_OPTIMIZE_THRESHOLD}: 使用结构化 Gray 映射")
         bit_table_4d = _structured_sp_bit_table(M_4d, k_4d, k_2d, half_M)
@@ -191,10 +185,8 @@ def _optimize_gray_4d(constellation_2d, pairs, bit_table_4d, k_4d):
     d_min_4d = np.inf
     for i in range(M_4d):
         for j in range(i + 1, M_4d):
-            d1 = abs(constellation_2d[pairs[i, 0]] -
-                     constellation_2d[pairs[j, 0]])
-            d2 = abs(constellation_2d[pairs[i, 1]] -
-                     constellation_2d[pairs[j, 1]])
+            d1 = abs(constellation_2d[pairs[i, 0]] - constellation_2d[pairs[j, 0]])
+            d2 = abs(constellation_2d[pairs[i, 1]] - constellation_2d[pairs[j, 1]])
             d_4d = np.sqrt(d1**2 + d2**2)
             if d_4d < d_min_4d:
                 d_min_4d = d_4d
@@ -203,10 +195,8 @@ def _optimize_gray_4d(constellation_2d, pairs, bit_table_4d, k_4d):
     neighbors = [[] for _ in range(M_4d)]
     for i in range(M_4d):
         for j in range(i + 1, M_4d):
-            d1 = abs(constellation_2d[pairs[i, 0]] -
-                     constellation_2d[pairs[j, 0]])
-            d2 = abs(constellation_2d[pairs[i, 1]] -
-                     constellation_2d[pairs[j, 1]])
+            d1 = abs(constellation_2d[pairs[i, 0]] - constellation_2d[pairs[j, 0]])
+            d2 = abs(constellation_2d[pairs[i, 1]] - constellation_2d[pairs[j, 1]])
             d_4d = np.sqrt(d1**2 + d2**2)
             if abs(d_4d - d_min_4d) < 1e-6:
                 neighbors[i].append(j)
@@ -290,10 +280,14 @@ def get_4d_info(constellation_2d, pairs):
         d_min = np.inf
         for i in range(M_4d):
             for j in range(i + 1, M_4d):
-                d1_sq = abs(constellation_2d[pairs[i, 0]] -
-                            constellation_2d[pairs[j, 0]]) ** 2
-                d2_sq = abs(constellation_2d[pairs[i, 1]] -
-                            constellation_2d[pairs[j, 1]]) ** 2
+                d1_sq = (
+                    abs(constellation_2d[pairs[i, 0]] - constellation_2d[pairs[j, 0]])
+                    ** 2
+                )
+                d2_sq = (
+                    abs(constellation_2d[pairs[i, 1]] - constellation_2d[pairs[j, 1]])
+                    ** 2
+                )
                 d_4d = np.sqrt(d1_sq + d2_sq)
                 if d_4d < d_min:
                     d_min = d_4d
@@ -316,10 +310,12 @@ def get_4d_info(constellation_2d, pairs):
             i, j = rng.randint(0, M_4d, 2)
             if i == j:
                 continue
-            d1_sq = abs(constellation_2d[pairs[i, 0]] -
-                        constellation_2d[pairs[j, 0]]) ** 2
-            d2_sq = abs(constellation_2d[pairs[i, 1]] -
-                        constellation_2d[pairs[j, 1]]) ** 2
+            d1_sq = (
+                abs(constellation_2d[pairs[i, 0]] - constellation_2d[pairs[j, 0]]) ** 2
+            )
+            d2_sq = (
+                abs(constellation_2d[pairs[i, 1]] - constellation_2d[pairs[j, 1]]) ** 2
+            )
             d_4d = np.sqrt(d1_sq + d2_sq)
             if d_4d < d_min_sample:
                 d_min_sample = d_4d
@@ -339,9 +335,7 @@ def qam_4d_modulate(bits, constellation_2d, pairs, k_4d):
 
     remainder = len(bits) % k_4d
     if remainder != 0:
-        bits = np.concatenate([
-            bits, np.zeros(k_4d - remainder, dtype=np.int32)
-        ])
+        bits = np.concatenate([bits, np.zeros(k_4d - remainder, dtype=np.int32)])
 
     bits_matrix = bits.reshape(-1, k_4d)
     weights = (2 ** np.arange(k_4d - 1, -1, -1)).astype(np.int32)
@@ -361,10 +355,9 @@ def qam_4d_modulate(bits, constellation_2d, pairs, k_4d):
 # ==============================================================
 #  4D 硬判决解调 (不变)
 # ==============================================================
-def qam_4d_demodulate_hard(rx_symbols, constellation_2d, pairs,
-                            bit_table_4d, k_4d):
+def qam_4d_demodulate_hard(rx_symbols, constellation_2d, pairs, bit_table_4d, k_4d):
     rx = np.asarray(rx_symbols, dtype=np.complex128).ravel()
-    #N_4d = len(rx) // 2
+    # N_4d = len(rx) // 2
 
     r1 = rx[0::2]
     r2 = rx[1::2]
@@ -383,8 +376,9 @@ def qam_4d_demodulate_hard(rx_symbols, constellation_2d, pairs,
 # ==============================================================
 #  4D 软判决 LLR 解调 (不变)
 # ==============================================================
-def qam_4d_demodulate_soft(rx_symbols, constellation_2d, pairs,
-                            bit_table_4d, noise_var, k_4d):
+def qam_4d_demodulate_soft(
+    rx_symbols, constellation_2d, pairs, bit_table_4d, noise_var, k_4d
+):
     rx = np.asarray(rx_symbols, dtype=np.complex128).ravel()
     N_4d = len(rx) // 2
 
@@ -394,8 +388,10 @@ def qam_4d_demodulate_soft(rx_symbols, constellation_2d, pairs,
     s1_all = constellation_2d[pairs[:, 0]]
     s2_all = constellation_2d[pairs[:, 1]]
 
-    dist_4d_sq = (np.abs(r1[:, None] - s1_all[None, :]) ** 2 +
-                  np.abs(r2[:, None] - s2_all[None, :]) ** 2)
+    dist_4d_sq = (
+        np.abs(r1[:, None] - s1_all[None, :]) ** 2
+        + np.abs(r2[:, None] - s2_all[None, :]) ** 2
+    )
 
     bit_table = np.asarray(bit_table_4d, dtype=np.int32)
     idx0_list = [np.where(bit_table[:, b] == 0)[0] for b in range(k_4d)]
@@ -414,30 +410,39 @@ def qam_4d_demodulate_soft(rx_symbols, constellation_2d, pairs,
 # ==============================================================
 #  推荐参数
 # ==============================================================
-def get_recommended_params_4d(M_2d, mode='sp'):
+def get_recommended_params_4d(M_2d, mode="sp"):
     _TABLE = {
-        (4, 'sp'):         dict(BnTs=0.020, pilot_len=50,
-                                alpha=2.0, snr_range=(0, 18, 2),  snr_plot=6),
-        (4, 'cartesian'):  dict(BnTs=0.020, pilot_len=50,
-                                alpha=2.0, snr_range=(0, 20, 2),  snr_plot=6),
-        (16, 'sp'):        dict(BnTs=0.015, pilot_len=100,
-                                alpha=2.0, snr_range=(4, 22, 2),  snr_plot=12),
-        (16, 'cartesian'): dict(BnTs=0.015, pilot_len=100,
-                                alpha=2.0, snr_range=(4, 24, 2),  snr_plot=12),
-        (64, 'sp'):        dict(BnTs=0.010, pilot_len=200,
-                                alpha=1.5, snr_range=(10, 28, 2), snr_plot=18),
-        (64, 'cartesian'): dict(BnTs=0.010, pilot_len=200,
-                                alpha=1.5, snr_range=(10, 30, 2), snr_plot=20),
-        (256, 'sp'):       dict(BnTs=0.005, pilot_len=400,
-                                alpha=1.0, snr_range=(18, 38, 2), snr_plot=28),
-        (256, 'cartesian'):dict(BnTs=0.005, pilot_len=400,
-                                alpha=1.0, snr_range=(18, 40, 2), snr_plot=30),
+        (4, "sp"): dict(
+            BnTs=0.020, pilot_len=50, alpha=2.0, snr_range=(0, 18, 2), snr_plot=6
+        ),
+        (4, "cartesian"): dict(
+            BnTs=0.020, pilot_len=50, alpha=2.0, snr_range=(0, 20, 2), snr_plot=6
+        ),
+        (16, "sp"): dict(
+            BnTs=0.015, pilot_len=100, alpha=2.0, snr_range=(4, 22, 2), snr_plot=12
+        ),
+        (16, "cartesian"): dict(
+            BnTs=0.015, pilot_len=100, alpha=2.0, snr_range=(4, 24, 2), snr_plot=12
+        ),
+        (64, "sp"): dict(
+            BnTs=0.010, pilot_len=200, alpha=1.5, snr_range=(10, 28, 2), snr_plot=18
+        ),
+        (64, "cartesian"): dict(
+            BnTs=0.010, pilot_len=200, alpha=1.5, snr_range=(10, 30, 2), snr_plot=20
+        ),
+        (256, "sp"): dict(
+            BnTs=0.005, pilot_len=400, alpha=1.0, snr_range=(18, 38, 2), snr_plot=28
+        ),
+        (256, "cartesian"): dict(
+            BnTs=0.005, pilot_len=400, alpha=1.0, snr_range=(18, 40, 2), snr_plot=30
+        ),
     }
     key = (M_2d, mode)
     if key in _TABLE:
         return _TABLE[key]
 
     from qam import get_recommended_params
+
     return get_recommended_params(M_2d)
 
 
@@ -449,10 +454,10 @@ def verify_sp_distance_gain(M_2d):
     const_2d, _, _ = generate_qam(M_2d)
     d_min_2d = get_min_distance_2d(const_2d)
 
-    _, _, pairs_c, _, _, _ = generate_qam_4d(M_2d, mode='cartesian')
+    _, _, pairs_c, _, _, _ = generate_qam_4d(M_2d, mode="cartesian")
     d_min_cart, _ = get_4d_info(const_2d, pairs_c)
 
-    _, _, pairs_sp, _, _, _ = generate_qam_4d(M_2d, mode='sp')
+    _, _, pairs_sp, _, _, _ = generate_qam_4d(M_2d, mode="sp")
     d_min_sp, _ = get_4d_info(const_2d, pairs_sp)
 
     gain = d_min_sp / d_min_cart
@@ -465,10 +470,10 @@ def verify_sp_distance_gain(M_2d):
 
 if __name__ == "__main__":
     for M_2d in [4, 16, 64, 256]:
-        for mode in ['cartesian', 'sp']:
-            print(f"\n{'='*55}")
+        for mode in ["cartesian", "sp"]:
+            print(f"\n{'=' * 55}")
             print(f"  4D-{M_2d}QAM ({mode})")
-            print(f"{'='*55}")
+            print(f"{'=' * 55}")
             info = generate_qam_4d(M_2d, mode=mode)
             const_2d, bt_2d, pairs, bt_4d, k_2d, k_4d = info
             d_min_4d, avg_pow = get_4d_info(const_2d, pairs)
