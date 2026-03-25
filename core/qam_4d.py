@@ -2,7 +2,7 @@
 
 import numpy as np
 from collections import deque
-from qam import generate_qam, get_min_distance as get_min_distance_2d
+from .qam import generate_qam, get_min_distance as get_min_distance_2d
 
 # 超过此阈值使用结构化映射, 否则使用贪心优化
 _OPTIMIZE_THRESHOLD = 2048

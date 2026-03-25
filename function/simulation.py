@@ -2,7 +2,7 @@ import numpy as np
 from commpy.channelcoding import conv_encode, viterbi_decode
 from core.auxiliary_functions import estimate_noise_variance, awgn_channel
 from core.dd_loop import dd_loop_carrier_sync
-from interface import (
+from .interface import (
     modulate,
     demodulate_hard,
     demodulate_soft,
