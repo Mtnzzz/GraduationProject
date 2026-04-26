@@ -326,11 +326,15 @@ def get_4d_info(constellation_2d, pairs):
     return d_min, avg_power
 
 
+
 # ==============================================================
-#  4D 调制 (不变)
+#  4D 调制 — 修复版
 # ==============================================================
-def qam_4d_modulate(bits, constellation_2d, pairs, k_4d):
-    """4D QAM 调制 → 输出 2D 符号序列"""
+def qam_4d_modulate(bits, constellation_2d, pairs, bit_table_4d, k_4d):
+    """4D QAM 调制 → 输出 2D 符号序列
+    
+    ★ 修复: 通过 bit_table_4d 反向查找, 保证调制/解调映射一致
+    """
     bits = np.asarray(bits, dtype=np.int32).ravel()
 
     remainder = len(bits) % k_4d
@@ -339,7 +343,15 @@ def qam_4d_modulate(bits, constellation_2d, pairs, k_4d):
 
     bits_matrix = bits.reshape(-1, k_4d)
     weights = (2 ** np.arange(k_4d - 1, -1, -1)).astype(np.int32)
-    indices_4d = bits_matrix @ weights
+    bit_ints = bits_matrix @ weights                    # 比特 → 整数
+
+    # ★ 反向查找: code_int → pair_index
+    M_4d = len(pairs)
+    table_ints = bit_table_4d @ weights                 # 每个 pair 对应的比特整数
+    code_to_index = np.empty(M_4d, dtype=np.int32)      # M_4d == 2**k_4d
+    code_to_index[table_ints] = np.arange(M_4d, dtype=np.int32)
+
+    indices_4d = code_to_index[bit_ints]                # ← 一致映射
 
     pair_indices = pairs[indices_4d]
     sym1 = constellation_2d[pair_indices[:, 0]]

@@ -21,7 +21,7 @@ def modulate(encoded_bits, cfg):
         )
     else:
         return qam_4d_modulate(
-            encoded_bits, cfg["constellation_2d"], cfg["pairs"], cfg["k_4d"]
+            encoded_bits, cfg["constellation_2d"], cfg["pairs"], cfg["bit_table"],cfg["k_4d"]
         )
 
 

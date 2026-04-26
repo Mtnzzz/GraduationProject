@@ -5,7 +5,6 @@ from joblib import Parallel, delayed
 from core.dd_loop import dd_loop_carrier_sync
 from core.qam import get_min_distance
 from core.qam_4d import get_4d_info
-
 from function.config import build_config
 from function.simulation import single_trial, run_plot_case
 from function.plot_draw import (
