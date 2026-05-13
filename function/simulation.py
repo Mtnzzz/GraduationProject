@@ -1,6 +1,6 @@
 import numpy as np
 from commpy.channelcoding import conv_encode, viterbi_decode
-from core.auxiliary_functions import estimate_noise_variance, awgn_channel
+from core.auxiliary_functions import estimate_noise_variance, mobility_6d_channel, awgn_channel
 from core.dd_loop import dd_loop_carrier_sync
 from .interface import (
     modulate,
@@ -24,7 +24,16 @@ def single_trial(snr_db, seed, cfg):
     # 信道 (2D 符号序列, 4D 时长度是 2D 的两倍)
     n_sym = np.arange(len(mod_sym))
     phase_vec = cfg["phase_offset"] + 2 * np.pi * cfg["freq_offset"] * n_sym
-    rx_sym = awgn_channel(mod_sym * np.exp(1j * phase_vec), snr_db)
+    rx_sym = mobility_6d_channel(
+        mod_sym * np.exp(1j * phase_vec),   # 若仍需模拟额外频偏则保留
+        fs=cfg["fs"],
+        fc=cfg["fc"],
+        snr_db=snr_db
+    )
+    # rx_sym = awgn_channel(
+    #     mod_sym * np.exp(1j * phase_vec), 
+    #     snr_db=snr_db
+    # )
 
     # DD 环同步 (逐 2D 符号, 不感知 4D)
     pilots = mod_sym[: cfg["pilot_len"]]
@@ -63,7 +72,17 @@ def run_plot_case(cfg, seed=42):
 
     n_sym = np.arange(len(mod_sym))
     phase_vec = cfg["phase_offset"] + 2 * np.pi * cfg["freq_offset"] * n_sym
-    rx_sym = awgn_channel(mod_sym * np.exp(1j * phase_vec), snr_plot)
+    rx_sym = mobility_6d_channel(
+        mod_sym * np.exp(1j * phase_vec),
+        fs=cfg["fs"],
+        fc=cfg["fc"],
+        snr_db=snr_plot
+    )
+    # 将原本的 mobility_6d_channel 替换为 awgn_channel
+    # rx_sym = awgn_channel(
+    #     mod_sym * np.exp(1j * phase_vec), 
+    #     snr_db=snr_plot
+    # )
 
     corrected, phase_log, freq_log = dd_loop_carrier_sync(
         rx_sym,

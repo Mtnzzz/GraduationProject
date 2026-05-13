@@ -60,7 +60,7 @@ def plot_signal_comparison(
     axes[4].set_ylim([-0.2, 1.2])
 
     safe_label = label.replace(" ", "_").replace("-", "_")
-    plt.savefig(f"fig/fig1_{safe_label}.png", dpi=150, bbox_inches="tight")
+    plt.savefig(f"fig/fig1_{safe_label}.svg", dpi=1200, bbox_inches="tight")
 
 
 # ==============================================================
@@ -147,10 +147,17 @@ def plot_constellation(
         ax.grid(True, alpha=0.3)
         ax.axhline(0, color="gray", lw=0.5)
         ax.axvline(0, color="gray", lw=0.5)
-        ax.legend(loc="upper right", fontsize=8, markerscale=3)
+        ax.legend(
+        loc="upper right", 
+        fontsize=8,           # 稍微减小字体
+        markerscale=1,      # 【关键】将图例中的标记缩小为原来的 0.5 倍
+        borderpad=0.4,        # 减小图例边框与内容的内边距
+        labelspacing=0.2,     # 减小图例项之间的垂直间距 (如果有多个图例的话)
+        handletextpad=0.3     # 减小标记与文字之间的水平间距
+    )
 
     safe_label = label.replace(" ", "_").replace("-", "_")
-    plt.savefig(f"fig/constellation_{safe_label}.png", dpi=150, bbox_inches="tight")
+    plt.savefig(f"fig/constellation_{safe_label}.svg", dpi=1200, bbox_inches="tight")
 
 
 def plot_constellation_detail(rx_after, constellation, label="16-QAM", bit_table=None):
@@ -247,11 +254,18 @@ def plot_constellation_detail(rx_after, constellation, label="16-QAM", bit_table
     ax.grid(True, alpha=0.2)
     ax.axhline(0, color="gray", lw=0.5)
     ax.axvline(0, color="gray", lw=0.5)
-    ax.legend(loc="upper right", fontsize=9)
+    ax.legend(
+        loc="upper right", 
+        fontsize=8,           # 稍微减小字体
+        markerscale=0.5,      # 【关键】将图例中的标记缩小为原来的 0.5 倍
+        borderpad=0.4,        # 减小图例边框与内容的内边距
+        labelspacing=0.2,     # 减小图例项之间的垂直间距 (如果有多个图例的话)
+        handletextpad=0.3     # 减小标记与文字之间的水平间距
+    )
 
     safe_label = label.replace(" ", "_").replace("-", "_")
     plt.savefig(
-        f"fig/constellation_detail_{safe_label}.png", dpi=150, bbox_inches="tight"
+        f"fig/constellation_detail_{safe_label}.svg", dpi=1200, bbox_inches="tight"
     )
 
 
@@ -338,4 +352,4 @@ def plot_loop_convergence(
     axes[2].legend()
 
     safe_label = label.replace(" ", "_").replace("-", "_")
-    plt.savefig(f"fig/loop_convergence_{safe_label}.png", dpi=150, bbox_inches="tight")
+    plt.savefig(f"fig/loop_convergence_{safe_label}.svg", dpi=1200, bbox_inches="tight")

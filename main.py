@@ -13,6 +13,7 @@ from function.plot_draw import (
     plot_constellation_detail,
     plot_loop_convergence,
 )
+import matplotlib.pyplot as plt
 
 from parser import parse_args
 
@@ -118,6 +119,27 @@ def main():
             print(f"  SNR={snr_db:5.1f} dB | BER={ber_results[idx]:.2e}")
 
         print("========== 仿真结束 ==========")
+        plt.figure(figsize=(10, 7))
+
+        # 1. 绘制仿真曲线 (使用半对数坐标)
+        plt.semilogy(cfg["snr_range"], ber_results, 'bo-', linewidth=2, markersize=8, label='仿真结果 (4D-128QAM)')
+
+        # 2. (可选) 绘制理论 16QAM 参考线进行对比
+        from scipy import special
+        snr_linear = 10**(cfg["snr_range"] / 10)
+        ber_theory = 0.75 * special.erfc(np.sqrt(0.4 * snr_linear)) 
+        plt.semilogy(cfg["snr_range"], ber_theory, 'r-', label='理论曲线')
+
+        # 3. 图表美化设置
+        plt.grid(True, which='both', linestyle='--', alpha=0.5) # 开启主次网格
+        plt.xlabel('SNR (dB)', fontsize=12)
+        plt.ylabel('Bit Error Rate (BER)', fontsize=12)
+        plt.title('理论BER曲线', fontsize=14)
+        plt.legend()
+        plt.ylim(1e-6, 1) # 设置 Y 轴显示范围，防止 0 误码导致图像消失
+
+        # 4. 保存并显示
+        plt.savefig("fig/ber_snr_curve.svg", dpi=1200)
 
 
 if __name__ == "__main__":
