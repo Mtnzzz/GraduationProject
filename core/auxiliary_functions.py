@@ -87,7 +87,7 @@ def mobility_6d_channel(mod_sym, fs, fc, snr_db, rng=None):
     fd_gr      = (fc / c) * np.sum((v_mirror - v_car) * dir_gr, axis=1)
 
     # ---------- SC 路径（修复：补充缺失的散射体分量）----------
-    # 在车辆为中心的半球内随机生成散射体，半径 2~50 m（论文 Section 5.2）
+    # 在车辆为中心的半球内随机生成散射体，半径 2~50 m
     sc_r     = rng.uniform(2, 50,   N_sc)
     sc_theta = rng.uniform(0, np.pi/2, N_sc)   # 仰角 [0, π/2]（半球）
     sc_phi   = rng.uniform(0, 2*np.pi, N_sc)

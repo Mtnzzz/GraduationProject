@@ -24,16 +24,16 @@ def single_trial(snr_db, seed, cfg):
     # 信道 (2D 符号序列, 4D 时长度是 2D 的两倍)
     n_sym = np.arange(len(mod_sym))
     phase_vec = cfg["phase_offset"] + 2 * np.pi * cfg["freq_offset"] * n_sym
-    rx_sym = mobility_6d_channel(
-        mod_sym * np.exp(1j * phase_vec),   # 若仍需模拟额外频偏则保留
-        fs=cfg["fs"],
-        fc=cfg["fc"],
-        snr_db=snr_db
-    )
-    # rx_sym = awgn_channel(
-    #     mod_sym * np.exp(1j * phase_vec), 
+    # rx_sym = mobility_6d_channel(
+    #     mod_sym * np.exp(1j * phase_vec),   # 若仍需模拟额外频偏则保留
+    #     fs=cfg["fs"],
+    #     fc=cfg["fc"],
     #     snr_db=snr_db
     # )
+    rx_sym = awgn_channel(
+        mod_sym * np.exp(1j * phase_vec), 
+        snr_db=snr_db
+    )
 
     # DD 环同步 (逐 2D 符号, 不感知 4D)
     pilots = mod_sym[: cfg["pilot_len"]]

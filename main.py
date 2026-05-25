@@ -122,7 +122,7 @@ def main():
         plt.figure(figsize=(10, 7))
 
         # 1. 绘制仿真曲线 (使用半对数坐标)
-        plt.semilogy(cfg["snr_range"], ber_results, 'bo-', linewidth=2, markersize=8, label='仿真结果 (4D-128QAM)')
+        plt.semilogy(cfg["snr_range"], ber_results, 'bo-', linewidth=2, markersize=8, label='仿真结果')
 
         # 2. (可选) 绘制理论 16QAM 参考线进行对比
         from scipy import special

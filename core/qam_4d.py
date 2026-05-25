@@ -252,7 +252,6 @@ def _optimize_gray_4d(constellation_2d, pairs, bit_table_4d, k_4d):
                     used_codes.add(candidate)
                     assigned[i] = True
                     break
-
     return bit_table_opt
 
 
